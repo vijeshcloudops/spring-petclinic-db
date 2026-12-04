@@ -30,13 +30,14 @@ variables:
   acrName: 'acrspringpetclinic123'
   acrLoginServer: 'acrspringpetclinic123.azurecr.io'
   imageRepository: 'petclinic'
-  aksResourceGroup: 'rg-petclinic-dev'
+  aksResourceGroup: 'rg-petclinic-lab'
   aksClusterName: 'aks-petclinic-dev'
   kubernetesNamespace: 'petclinic'
 
 # ============================================================
 # 4. STAGE 1 - CI: BUILD, TEST, ANALYSE AND PUSH IMAGE
 # ============================================================
+
 stages:
 
 - stage: CI
@@ -173,16 +174,20 @@ stages:
 
                 kubectl get namespace "$(kubernetesNamespace)"
 
-                echo "Deploying PostgreSQL resources"
+                echo "Checking PetClinic service account"
 
-                kubectl apply -f "$(Build.SourcesDirectory)/k8s/db.yaml" \
+                kubectl get serviceaccount petclinic-sa \
                   -n "$(kubernetesNamespace)"
 
-                echo "Waiting for PostgreSQL rollout"
+                echo "Applying Azure Key Vault SecretProviderClass"
 
-                kubectl rollout status deployment/demo-db \
-                  -n "$(kubernetesNamespace)" \
-                  --timeout=180s
+                kubectl apply \
+                  -f "$(Build.SourcesDirectory)/k8s/secretproviderclass.yaml"
+
+                echo "Verifying SecretProviderClass"
+
+                kubectl get secretproviderclass petclinic-kv \
+                  -n "$(kubernetesNamespace)"
 
                 echo "Preparing immutable application image"
 
@@ -206,7 +211,8 @@ stages:
 
                 echo "Deploying PetClinic application"
 
-                kubectl apply -f "${DEPLOY_MANIFEST}" \
+                kubectl apply \
+                  -f "${DEPLOY_MANIFEST}" \
                   -n "$(kubernetesNamespace)"
 
                 echo "Waiting for PetClinic rollout"
