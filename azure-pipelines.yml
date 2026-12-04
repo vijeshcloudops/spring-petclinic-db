@@ -179,15 +179,6 @@ stages:
                 kubectl get serviceaccount petclinic-sa \
                   -n "$(kubernetesNamespace)"
 
-                echo "Applying Azure Key Vault SecretProviderClass"
-
-                kubectl apply \
-                  -f "$(Build.SourcesDirectory)/k8s/secretproviderclass.yaml"
-
-                echo "Verifying SecretProviderClass"
-
-                kubectl get secretproviderclass petclinic-kv \
-                  -n "$(kubernetesNamespace)"
 
                 echo "Preparing immutable application image"
 
