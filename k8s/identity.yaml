@@ -10,5 +10,5 @@ metadata:
   name: petclinic-sa
   namespace: petclinic
   annotations:
-    azure.workload.identity/client-id: "23c4150a-b1ec-454a-9cb0-7d39ce227326"
+    azure.workload.identity/client-id: "7a57432a-dfdf-4b49-9e0b-1be8036bcdba"
     azure.workload.identity/tenant-id: "206d9640-f56c-49c2-a0b7-b22ead095fa5"
